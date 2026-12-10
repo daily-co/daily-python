@@ -9,8 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed `VirtualMicrophoneDevice.write_frames()` and
+  `CustomAudioSource.write_frames()` blocking forever, and the audio going
+  silent, if the microphone or track was stopped while a write was pending,
+  e.g. after a meeting move or when the microphone was turned off and on.
+  Writes with a completion callback were not affected.
+
 - Fix a crash (SIGSEGV) when a participant joined a two-person call while the
   local camera was turned off after having been on.
+
 
 ## [0.38.0] - 2026-11-12
 
