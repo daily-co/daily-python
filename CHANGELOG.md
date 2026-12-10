@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added `sipHeaders` to `CallClient.sip_call_transfer()` and
+  `CallClient.sip_refer()` settings: `User-to-User` or `X-*` SIP headers to
+  pass call context to the transfer target. SIP targets only.
+
+- Added `CallClient.stop_dialin()`, with a `sessionId`, an optional `scope`
+  (`"call"`, the default, hangs up the connected caller and keeps the dial-in
+  endpoint up; `"endpoint"` stops the whole dial-in session) and optional
+  `sipHeaders` for the BYE sent to the caller.
+
+- Added `sip_headers` to `CallClient.stop_dialout()`, sent on the BYE that
+  ends the call. Not supported on phone (PSTN) calls. It is the second
+  argument, before `completion`: if you pass `completion` positionally, pass it
+  by keyword instead.
+
+- `on_dialin_stopped()` and `on_dialout_stopped()` events now include
+  `sipByeHeaders` (the `User-to-User`, `X-*` and `Reason` headers of the BYE)
+  when the far end hung up and sent any of them.
+
+- `on_dialin_ready()` now includes the dial-in `sessionId`, to use with
+  `CallClient.stop_dialin()`.
+
+- Added `callerName`, `extension` and `waitBeforeExtensionDialSec` to
+  `CallClient.sip_call_transfer()` settings. `callerName` is the SIP From
+  display name shown on a SIP transfer target (not with
+  `CallClient.sip_refer()`); `extension` is dialed after a phone transfer
+  target connects.
+
+- Added `callerName` and `videoSettings` (see `DialoutVideoSettings`) to SIP
+  `CallClient.start_dialout()` settings, and `provider` to phone dial-out
+  settings. `provider` now also accepts `"signalwire"`.
+
+- `on_dialout_connected()`, `on_dialout_answered()`, `on_dialout_stopped()`
+  and `on_dialout_warning()` events now include `callerName`.
+
+### Changed
+
+- `CallClient.stop_dialout()` now reports the server's error message when it
+  refuses to stop a dial-out, instead of an unknown error.
+
 ### Fixed
 
 - Fixed `VirtualMicrophoneDevice.write_frames()` and
