@@ -189,6 +189,7 @@ class CallClient:
     def stop_dialout(
         self,
         participant_id: Optional[str] = None,
+        sip_headers: Optional[Mapping[str, str]] = None,
         completion: Optional[Callable[[Optional[str]], None]] = None,
     ) -> None: ...
     def send_dtmf(
@@ -202,6 +203,11 @@ class CallClient:
         completion: Optional[Callable[[Optional[str]], None]] = None,
     ) -> None: ...
     def sip_refer(
+        self,
+        settings: Mapping[str, Any],
+        completion: Optional[Callable[[Optional[str]], None]] = None,
+    ) -> None: ...
+    def stop_dialin(
         self,
         settings: Mapping[str, Any],
         completion: Optional[Callable[[Optional[str]], None]] = None,

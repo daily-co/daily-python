@@ -1513,11 +1513,14 @@ impl PyCallClient {
     /// owners when dial-out is enabled in the Daily domain.
     ///
     /// :param str participant_id: The participant ID of the dial-out session to stop
+    /// :param Optional[Mapping[str, str]] sip_headers: Optional SIP headers (`User-to-User` or `X-*`) for the BYE that ends the call. Not supported on phone (PSTN) calls
     /// :param Optional[func] completion: An optional completion callback with one parameter: (:ref:`CallClientError`)
-    #[pyo3(signature = (participant_id, completion = None))]
+    #[pyo3(signature = (participant_id, sip_headers = None, completion = None))]
     pub fn stop_dialout(
         &self,
+        py: Python<'_>,
         participant_id: &str,
+        sip_headers: Option<Py<PyAny>>,
         completion: Option<Py<PyAny>>,
     ) -> PyResult<()> {
         // If we have already been released throw an exception.
@@ -1526,14 +1529,26 @@ impl PyCallClient {
         let participant_id_cstr =
             CString::new(participant_id).expect("invalid participant ID string");
 
+        let sip_headers_cstr = match sip_headers {
+            Some(sip_headers) => {
+                let sip_headers_value: Value = depythonize(sip_headers.bind(py))?;
+                let sip_headers_string = serde_json::to_string(&sip_headers_value).unwrap();
+                Some(CString::new(sip_headers_string).expect("invalid SIP headers"))
+            }
+            None => None,
+        };
+
         let request_id =
             self.maybe_register_completion(completion.map(PyCallClientCompletion::UnaryFn));
 
         unsafe {
-            daily_core_call_client_stop_dialout(
+            daily_core_call_client_stop_dialout_with_sip_headers(
                 call_client.as_mut(),
                 request_id,
                 participant_id_cstr.as_ptr(),
+                sip_headers_cstr
+                    .as_ref()
+                    .map_or(std::ptr::null(), |s| s.as_ptr()),
             );
         }
 
@@ -1630,6 +1645,40 @@ impl PyCallClient {
 
         unsafe {
             daily_core_call_client_sip_refer(
+                call_client.as_mut(),
+                request_id,
+                settings_cstr.as_ptr(),
+            );
+        }
+
+        Ok(())
+    }
+
+    /// Stops a dial-in. With the `call` scope (the default) it hangs up the
+    /// connected caller and keeps the dial-in endpoint up; with the `endpoint`
+    /// scope it stops the whole dial-in session.
+    ///
+    /// :param Mapping[str, Any] settings: See :ref:`StopDialinSettings`
+    /// :param Optional[func] completion: An optional completion callback with one parameter: (:ref:`CallClientError`)
+    #[pyo3(signature = (settings, completion = None))]
+    pub fn stop_dialin(
+        &self,
+        py: Python<'_>,
+        settings: Py<PyAny>,
+        completion: Option<Py<PyAny>>,
+    ) -> PyResult<()> {
+        // If we have already been released throw an exception.
+        let mut call_client = self.check_released()?;
+
+        let settings_value: Value = depythonize(settings.bind(py))?;
+        let settings_string = serde_json::to_string(&settings_value).unwrap();
+        let settings_cstr = CString::new(settings_string).expect("invalid stop dial-in settings");
+
+        let request_id =
+            self.maybe_register_completion(completion.map(PyCallClientCompletion::UnaryFn));
+
+        unsafe {
+            daily_core_call_client_stop_dialin(
                 call_client.as_mut(),
                 request_id,
                 settings_cstr.as_ptr(),

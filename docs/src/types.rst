@@ -393,6 +393,8 @@ DialinReadyEvent
 
    * - Key
      - Value
+   * - "sessionId"
+     - string
    * - "sipEndpoint"
      - string
    * - "provider"
@@ -426,6 +428,8 @@ DialinStoppedEvent
      - string
    * - "sipHeaders"
      - Mapping[string, Any]
+   * - "sipByeHeaders"
+     - Mapping[string, string]
 
 
 .. _DialinWarningEvent:
@@ -551,6 +555,8 @@ Used by the dial-out connected and answered events.
      - string
    * - "callerId"
      - string
+   * - "callerName"
+     - string
 
 
 .. _DialoutPermissions:
@@ -591,8 +597,12 @@ DialoutSettings
      - string
    * - "callerId"
      - string
+   * - "callerName"
+     - string
    * - "video"
      - bool
+   * - "videoSettings"
+     - `DialoutVideoSettings`_
    * - "codecs"
      - `DialoutCodecs`_
    * - "permissions"
@@ -651,10 +661,90 @@ DialoutStoppedEvent
      - string
    * - "callerId"
      - string
+   * - "callerName"
+     - string
    * - "sipStatusCode"
      - number
    * - "sipReasonPhrase"
      - string
+   * - "sipByeHeaders"
+     - Mapping[string, string]
+
+
+.. _DialoutVideoLayout:
+
+DialoutVideoLayout
+-----------------------------------
+
+What the SIP participant sees and hears. Participant references are a
+`user_id` or a session ID.
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+
+   * - Key
+     - Value
+   * - "preset"
+     - "sip-active" | "sip-grid" | "sip-single" | "sip-portrait"
+   * - "maxCamStreams"
+     - number ("sip-active", "sip-grid" and "sip-portrait")
+   * - "participants"
+     - `DialoutVideoLayoutParticipants`_ ("sip-active", "sip-grid" and "sip-portrait")
+   * - "videoParticipant"
+     - string ("sip-single", required)
+   * - "audioParticipant"
+     - string ("sip-single")
+   * - "variant"
+     - "vertical" | "inset" ("sip-portrait")
+   * - "mainParticipant"
+     - string ("sip-portrait" with "inset" variant)
+   * - "insetParticipant"
+     - string ("sip-portrait" with "inset" variant)
+
+
+.. _DialoutVideoLayoutParticipants:
+
+DialoutVideoLayoutParticipants
+-----------------------------------
+
+Up to 50 entries each: "*" (everyone), "owners" or a participant reference.
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+
+   * - Key
+     - Value
+   * - "video"
+     - [ string ]
+   * - "audio"
+     - [ string ]
+
+
+.. _DialoutVideoSettings:
+
+DialoutVideoSettings
+-----------------------------------
+
+Only applicable to SIP dial-outs with "video" set to `True`.
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+
+   * - Key
+     - Value
+   * - "width"
+     - number
+   * - "height"
+     - number
+   * - "fps"
+     - number
+   * - "videoBitrate"
+     - number
+   * - "layout"
+     - `DialoutVideoLayout`_
 
 
 .. _DialoutWarningEvent:
@@ -685,6 +775,8 @@ DialoutWarningEvent
    * - "destination"
      - string
    * - "callerId"
+     - string
+   * - "callerName"
      - string
 
 
@@ -1309,6 +1401,33 @@ SipCallTransferSettings
      - string
    * - "callerId"
      - string
+   * - "callerName"
+     - string
+   * - "extension"
+     - string
+   * - "waitBeforeExtensionDialSec"
+     - number
+   * - "sipHeaders"
+     - Mapping[string, string]
+
+
+.. _StopDialinSettings:
+
+StopDialinSettings
+-----------------------------------
+
+.. list-table::
+   :widths: 25 75
+   :header-rows: 1
+
+   * - Key
+     - Value
+   * - "sessionId"
+     - string
+   * - "scope"
+     - "call" | "endpoint"
+   * - "sipHeaders"
+     - Mapping[string, string]
 
 
 .. _StreamingAudioSettings:
