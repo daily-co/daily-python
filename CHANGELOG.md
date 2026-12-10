@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix a crash (SIGSEGV) when a participant joined a two-person call while the
   local camera was turned off after having been on.
 
+- Fixed media not recovering after a meeting move or a signalling reconnection
+  more than 5 minutes after joining the call.
+
+- Fixed signalling falling back to the previous server, instead of the new one,
+  when reconnecting after a meeting move failed.
+
 
 ## [0.38.0] - 2026-11-12
 
