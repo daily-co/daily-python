@@ -5,6 +5,16 @@ All notable changes to the **daily-python** SDK will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed `VirtualMicrophoneDevice.write_frames()` and
+  `CustomAudioSource.write_frames()` blocking forever, and the audio going
+  silent, if the microphone or track was stopped while a write was pending,
+  e.g. after a meeting move or when the microphone was turned off and on.
+  Writes with a completion callback were not affected.
+
 ## [0.38.0] - 2026-11-12
 
 ### Changed
