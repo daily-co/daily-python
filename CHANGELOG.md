@@ -5,6 +5,13 @@ All notable changes to the **daily-python** SDK will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Fix a crash (SIGSEGV) when a participant joined a two-person call while the
+  local camera was turned off after having been on.
+
 ## [0.38.0] - 2026-11-12
 
 ### Changed
