@@ -5,6 +5,15 @@ All notable changes to the **daily-python** SDK will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Added `aboutClient` to the client settings passed to `join()`: a dict of
+  custom info about your client (e.g. your app's name and version) that is
+  included in the call logs for analysis. Max 10 entries; keys max 64
+  characters (a-z, A-Z, 0-9, _, -); values max 256 characters.
+
 ## [0.39.0] - 2026-12-10
 
 ### Added
