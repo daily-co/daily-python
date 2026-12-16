@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{collections::HashMap, sync::Mutex};
 
+use crate::context::GLOBAL_CONTEXT;
 use crate::util::memory::AlignedI16Data;
 
 use webrtc_daily::sys::virtual_microphone_device::NativeVirtualMicrophoneDevice;
@@ -163,6 +164,18 @@ impl PyVirtualMicrophoneDevice {
                 ))
             }
         })
+    }
+}
+
+impl Drop for PyVirtualMicrophoneDevice {
+    fn drop(&mut self) {
+        if let Some(audio_device) = self.audio_device.as_ref() {
+            // The GIL is held while a pyclass object is dropped. Removing the
+            // microphone waits for its pending writes, whose completion
+            // callbacks need the GIL, so release it meanwhile.
+            let py = unsafe { Python::assume_attached() };
+            py.detach(|| GLOBAL_CONTEXT.remove_microphone_device(audio_device));
+        }
     }
 }
 

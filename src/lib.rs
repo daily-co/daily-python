@@ -203,6 +203,9 @@ impl PyDaily {
     /// :param int height: Resolution height
     /// :param str color_format: The color format of the frames that will be written to the camera device. See :ref:`ColorFormat`
     ///
+    /// Keep a reference to the returned device for as long as you use it: once
+    /// it is freed, the camera is removed and no longer enumerated.
+    ///
     /// :return: A new virtual camera device
     /// :rtype: :class:`VirtualCameraDevice`
     #[staticmethod]
@@ -227,6 +230,10 @@ impl PyDaily {
     /// :param int sample_rate: Sample rate
     /// :param int channels: Number of channels (2 for stereo, 1 for mono)
     /// :param bool non_blocking: Whether the speaker will be blocking or non-blocking
+    ///
+    /// Keep a reference to the returned device for as long as you use it, even
+    /// if you only select it by name: once it is freed, the speaker is stopped
+    /// and removed and, if it was selected, no speaker is selected afterwards.
     ///
     /// :return: A new virtual speaker device
     /// :rtype: :class:`VirtualSpeakerDevice`
@@ -255,6 +262,11 @@ impl PyDaily {
     /// :param int sample_rate: Sample rate
     /// :param int channels: Number of channels (2 for stereo, 1 for mono)
     /// :param bool non_blocking: Whether the microphone will be blocking or non-blocking
+    ///
+    /// Keep a reference to the returned device for as long as you use it, even
+    /// if you only select it by name: once it is freed, the microphone is
+    /// stopped and removed and, if it was selected, no microphone is selected
+    /// afterwards.
     ///
     /// :return: A new virtual microphone device
     /// :rtype: :class:`VirtualMicrophoneDevice`

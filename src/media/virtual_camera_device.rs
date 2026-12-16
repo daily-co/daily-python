@@ -4,6 +4,8 @@ use webrtc_daily::sys::{
 
 use daily_core::prelude::daily_core_context_virtual_camera_device_write_frame;
 
+use crate::context::GLOBAL_CONTEXT;
+
 use pyo3::exceptions;
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
@@ -104,6 +106,14 @@ impl PyVirtualCameraDevice {
             Err(exceptions::PyRuntimeError::new_err(
                 "no camera device has been attached",
             ))
+        }
+    }
+}
+
+impl Drop for PyVirtualCameraDevice {
+    fn drop(&mut self) {
+        if let Some(camera_device) = self.camera_device.as_ref() {
+            GLOBAL_CONTEXT.remove_camera_device(camera_device);
         }
     }
 }

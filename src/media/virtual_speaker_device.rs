@@ -5,6 +5,8 @@ use webrtc_daily::sys::virtual_speaker_device::NativeVirtualSpeakerDevice;
 
 use daily_core::prelude::daily_core_context_virtual_speaker_device_read_frames;
 
+use crate::context::GLOBAL_CONTEXT;
+
 use pyo3::exceptions;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
@@ -169,6 +171,18 @@ impl PyVirtualSpeakerDevice {
                 ))
             }
         })
+    }
+}
+
+impl Drop for PyVirtualSpeakerDevice {
+    fn drop(&mut self) {
+        if let Some(audio_device) = self.audio_device.as_ref() {
+            // The GIL is held while a pyclass object is dropped. Removing the
+            // speaker waits for its pending reads, whose completion callbacks
+            // need the GIL, so release it meanwhile.
+            let py = unsafe { Python::assume_attached() };
+            py.detach(|| GLOBAL_CONTEXT.remove_speaker_device(audio_device));
+        }
     }
 }
 

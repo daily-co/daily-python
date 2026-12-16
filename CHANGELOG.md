@@ -14,6 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   included in the call logs for analysis. Max 10 entries; keys max 64
   characters (a-z, A-Z, 0-9, _, -); values max 256 characters.
 
+### Fixed
+
+- Virtual camera, speaker and microphone devices are now freed when their
+  Python objects are. Before, a device stayed in the device manager forever,
+  so a speaker or microphone kept its thread running and every device kept
+  being enumerated. Now the device is removed once its Python object is freed:
+  a speaker or microphone is stopped and, if it was the selected one, no
+  device is selected afterwards. Keep a reference to the object returned by
+  `Daily.create_camera_device()`, `Daily.create_speaker_device()` or
+  `Daily.create_microphone_device()` for as long as you use the device, even
+  if you only select it by name.
+
 ## [0.39.0] - 2026-12-10
 
 ### Added

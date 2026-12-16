@@ -238,6 +238,52 @@ impl DailyContext {
         Ok(py_vad)
     }
 
+    /// Removes a virtual camera device from the device manager.
+    pub fn remove_camera_device(&self, device: &NativeVirtualCameraDevice) {
+        let removed = unsafe {
+            webrtc_daily::sys::webrtc_daily_remove_virtual_camera_device(
+                self.device_manager.as_ptr() as *mut _,
+                device.as_ptr() as *mut _,
+            )
+        };
+
+        if !removed {
+            tracing::warn!("Virtual camera device not found in the device manager");
+        }
+    }
+
+    /// Removes a virtual speaker device from the device manager, stopping it.
+    /// Stopping it waits for its pending reads, whose completion callbacks
+    /// need the GIL, so don't call this holding it.
+    pub fn remove_speaker_device(&self, device: &NativeVirtualSpeakerDevice) {
+        let removed = unsafe {
+            webrtc_daily::sys::webrtc_daily_remove_virtual_speaker_device(
+                self.device_manager.as_ptr() as *mut _,
+                device.as_ptr() as *mut _,
+            )
+        };
+
+        if !removed {
+            tracing::warn!("Virtual speaker device not found in the device manager");
+        }
+    }
+
+    /// Removes a virtual microphone device from the device manager, stopping
+    /// it. Stopping it waits for its pending writes, whose completion
+    /// callbacks need the GIL, so don't call this holding it.
+    pub fn remove_microphone_device(&self, device: &NativeVirtualMicrophoneDevice) {
+        let removed = unsafe {
+            webrtc_daily::sys::webrtc_daily_remove_virtual_microphone_device(
+                self.device_manager.as_ptr() as *mut _,
+                device.as_ptr() as *mut _,
+            )
+        };
+
+        if !removed {
+            tracing::warn!("Virtual microphone device not found in the device manager");
+        }
+    }
+
     pub fn select_speaker_device(&self, device_name: &str) -> PyResult<()> {
         tracing::info!("Selecting virtual speaker device: {device_name})");
 
