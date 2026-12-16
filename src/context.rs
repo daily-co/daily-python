@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::ffi::{CStr, CString};
 use std::str::FromStr;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -30,6 +31,11 @@ use pyo3::prelude::*;
 
 lazy_static! {
     pub(crate) static ref GLOBAL_CONTEXT: DailyContext = DailyContext::new();
+}
+
+thread_local! {
+    // The name returned by DailyContext::get_selected_microphone_device().
+    static SELECTED_MICROPHONE_NAME: RefCell<CString> = RefCell::new(CString::default());
 }
 
 pub(crate) struct DailyContext {
@@ -254,20 +260,28 @@ impl DailyContext {
         }
     }
 
+    /// Returns the selected microphone's name, or an empty string if none is
+    /// selected. The string stays valid until this thread calls this function
+    /// again.
     pub fn get_selected_microphone_device(&self) -> *const libc::c_char {
-        const EMPTY: &[u8] = b"\0";
-
         let device = unsafe {
             daily_core_context_get_selected_microphone_device(
                 self.device_manager.as_ptr() as *const _
             )
         };
 
-        if device.is_null() {
-            EMPTY.as_ptr().cast()
+        // Copy the name while we hold a reference to the microphone: it can be
+        // removed from the device manager, and freed, once we release it.
+        let name = if device.is_null() {
+            CString::default()
         } else {
             let microphone = NativeVirtualMicrophoneDevice::from(device);
-            microphone.name()
-        }
+            unsafe { CStr::from_ptr(microphone.name()) }.to_owned()
+        };
+
+        SELECTED_MICROPHONE_NAME.with(|selected| {
+            *selected.borrow_mut() = name;
+            selected.borrow().as_ptr()
+        })
     }
 }
