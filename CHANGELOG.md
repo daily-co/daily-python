@@ -26,6 +26,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Daily.create_microphone_device()` for as long as you use the device, even
   if you only select it by name.
 
+- Fixed leaving a call, or freeing a non-blocking `VirtualSpeakerDevice`, never
+  returning if more than one `VirtualSpeakerDevice.read_frames()` was pending.
+
+- Fixed a virtual speaker selected with `Daily.select_speaker_device()`, or a
+  microphone selected with `CallClient.update_inputs()`, during a call not
+  starting if no device was selected or started before, e.g. after the
+  selected one was freed.
+
 ## [0.39.0] - 2026-12-10
 
 ### Added
