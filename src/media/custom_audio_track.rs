@@ -1,3 +1,5 @@
+use std::mem::ManuallyDrop;
+
 use daily_core::prelude::*;
 
 use webrtc_daily::media_stream::MediaStreamTrack;
@@ -15,7 +17,9 @@ use super::PyCustomAudioSource;
 /// main microphone track.
 #[pyclass(name = "CustomAudioTrack", module = "daily")]
 pub struct PyCustomAudioTrack {
-    pub audio_track: MediaStreamTrack,
+    // Destroying the track releases our reference, so it must not be
+    // released again when it's dropped.
+    pub audio_track: ManuallyDrop<MediaStreamTrack>,
 }
 
 #[pymethods]
@@ -33,7 +37,9 @@ impl PyCustomAudioTrack {
         let audio_track =
             unsafe { MediaStreamTrack::from(ScopedRefPtr::from_retained(audio_track)) };
 
-        Self { audio_track }
+        Self {
+            audio_track: ManuallyDrop::new(audio_track),
+        }
     }
 
     /// Returns the track id.

@@ -1,3 +1,5 @@
+use std::mem::ManuallyDrop;
+
 use daily_core::prelude::*;
 
 use webrtc_daily::media_stream::MediaStreamTrack;
@@ -15,7 +17,9 @@ use super::PyCustomVideoSource;
 /// main camera track.
 #[pyclass(name = "CustomVideoTrack", module = "daily")]
 pub struct PyCustomVideoTrack {
-    pub video_track: MediaStreamTrack,
+    // Destroying the track releases our reference, so it must not be
+    // released again when it's dropped.
+    pub video_track: ManuallyDrop<MediaStreamTrack>,
 }
 
 #[pymethods]
@@ -33,7 +37,9 @@ impl PyCustomVideoTrack {
         let video_track =
             unsafe { MediaStreamTrack::from(ScopedRefPtr::from_retained(video_track)) };
 
-        Self { video_track }
+        Self {
+            video_track: ManuallyDrop::new(video_track),
+        }
     }
 
     /// Returns the track id.
