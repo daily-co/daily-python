@@ -37,6 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `CustomVideoSource` and `VirtualCameraDevice` leaking their internal
   video capturer and track source, even once they were freed.
 
+- Fixed `CallClient.remove_live_streaming_endpoints()` adding the given
+  endpoints to the live stream instead of removing them.
+
 ## [0.39.0] - 2026-12-10
 
 ### Added

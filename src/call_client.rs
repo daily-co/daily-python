@@ -1221,7 +1221,7 @@ impl PyCallClient {
             self.maybe_register_completion(completion.map(PyCallClientCompletion::UnaryFn));
 
         unsafe {
-            daily_core_call_client_add_live_streaming_endpoints(
+            daily_core_call_client_remove_live_streaming_endpoints(
                 call_client.as_mut(),
                 request_id,
                 endpoints_cstr.as_ptr(),
