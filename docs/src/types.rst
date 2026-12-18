@@ -215,7 +215,7 @@ ClientSettings
    * - "connection"
      - `ConnectionSettings`_
    * - "aboutClient"
-     - dict[str, str] (custom info about your client, e.g. your app's name and version, included in the call logs for analysis; max 10 entries; keys max 64 characters (a-z, A-Z, 0-9, _, -); values max 256 characters; only used when joining)
+     - Mapping[string, string] (info about your client for the call logs, e.g. your app's name and version; only used when joining. Up to 10 entries; keys up to 64 characters of a-z, A-Z, 0-9, _ and -; values up to 256 characters)
 
 
 .. _ColorFormat:
