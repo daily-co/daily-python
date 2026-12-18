@@ -137,13 +137,13 @@ class CallClient:
         stream_id: Optional[str] = None,
         completion: Optional[Callable[[Optional[str]], None]] = None,
     ) -> None: ...
-    def add_live_streaming_endpoings(
+    def add_live_streaming_endpoints(
         self,
         endpoints: List[str],
         stream_id: Optional[str] = None,
         completion: Optional[Callable[[Optional[str]], None]] = None,
     ) -> None: ...
-    def remove_live_streaming_endpoings(
+    def remove_live_streaming_endpoints(
         self,
         endpoints: List[str],
         stream_id: Optional[str] = None,
@@ -303,7 +303,7 @@ class Daily:
     ) -> VirtualMicrophoneDevice: ...
     @staticmethod
     def create_native_vad(
-        reset_period_ms: int = 500, sample_rate: int = 16000, channels: int = 1
+        reset_period_ms: int = 1000, sample_rate: int = 16000, channels: int = 1
     ) -> NativeVad: ...
     @staticmethod
     def select_speaker_device(device_name: str) -> None: ...
@@ -365,7 +365,7 @@ class LogLevel(Enum):
 
 class NativeVad:
     @property
-    def rest_period_ms(self) -> int: ...
+    def reset_period_ms(self) -> int: ...
     @property
     def sample_rate(self) -> int: ...
     @property

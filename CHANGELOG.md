@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `CallClient.remove_live_streaming_endpoints()` adding the given
   endpoints to the live stream instead of removing them.
 
+- Fixed the type stubs misspelling `CallClient.add_live_streaming_endpoints()`,
+  `CallClient.remove_live_streaming_endpoints()` and
+  `NativeVad.reset_period_ms`, and giving `Daily.create_native_vad()` a
+  `reset_period_ms` default of 500 instead of 1000.
+
 ## [0.39.0] - 2026-12-10
 
 ### Added
