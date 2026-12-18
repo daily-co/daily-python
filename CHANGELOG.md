@@ -40,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `CallClient.remove_live_streaming_endpoints()` adding the given
   endpoints to the live stream instead of removing them.
 
+- Fixed the type stubs declaring `LogLevel` as an `Enum` with a `value`
+  property, neither of which it has at runtime. Use `int(level)` to get a
+  level's number.
+
 - Fixed the type stubs misspelling `CallClient.add_live_streaming_endpoints()`,
   `CallClient.remove_live_streaming_endpoints()` and
   `NativeVad.reset_period_ms`, and giving `Daily.create_native_vad()` a

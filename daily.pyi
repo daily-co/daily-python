@@ -6,8 +6,7 @@
 # See https://docs.python.org/3/library/typing.html
 #
 
-from enum import Enum
-from typing import Any, Callable, List, Mapping, Optional
+from typing import Any, Callable, ClassVar, List, Mapping, Optional
 
 class AudioData:
     @property
@@ -351,17 +350,15 @@ class EventHandler:
     def on_transcription_started(self, status: Mapping[str, Any]) -> None: ...
     def on_transcription_stopped(self, stopped_by: str, stopped_by_error: bool) -> None: ...
 
-class LogLevel(Enum):
-    Off: LogLevel
-    Error: LogLevel
-    Warn: LogLevel
-    Info: LogLevel
-    Debug: LogLevel
-    Trace: LogLevel
+class LogLevel:
+    Off: ClassVar[LogLevel]
+    Error: ClassVar[LogLevel]
+    Warn: ClassVar[LogLevel]
+    Info: ClassVar[LogLevel]
+    Debug: ClassVar[LogLevel]
+    Trace: ClassVar[LogLevel]
 
-    def __str__(self) -> str: ...
-    @property
-    def value(self) -> int: ...
+    def __int__(self) -> int: ...
 
 class NativeVad:
     @property
